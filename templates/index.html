@@ -1,0 +1,564 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoScheduler | Green Computing</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<nav class="eco-sidebar" id="ecoSidebar" aria-label="Main navigation">
+    <a href="#dashboard" class="sidebar-brand">
+        <span class="brand-icon">🌿</span>
+        <div>
+            <h2>EcoScheduler</h2>
+            <small>GREEN COMPUTING</small>
+        </div>
+    </a>
+
+    <div class="sidebar-label">WORKSPACE</div>
+
+    <div class="sidebar-menu">
+        <a href="#dashboard" class="active"><span>▦</span> Dashboard</a>
+        <a href="#home"><span>⌂</span> Home</a>
+        <a href="#taskForm"><span>⊞</span> Add Workload</a>
+        <a href="#carbonChart"><span>ϟ</span> Carbon Forecast</a>
+        <a href="#taskTable"><span>☷</span> Workload Queue</a>
+        <a href="#schedule"><span>◷</span> Smart Scheduling</a>
+        <a href="#traditionalValue"><span>◈</span> Analytics</a>
+        <a href="#recommendation"><span>♧</span> Environmental Impact</a>
+    </div>
+
+    <div class="sidebar-label">INFORMATION</div>
+
+    <div class="sidebar-menu">
+        <a href="#about"><span>ⓘ</span> About Project</a>
+        <a href="#methodology"><span>⚙</span> Methodology</a>
+    </div>
+
+    <div class="sidebar-footer">
+        <div class="system-status">
+            <span class="status-dot"></span>
+            Simulation Mode
+        </div>
+        <small>EcoScheduler v2.0</small>
+        <small>Sustainable Computing</small>
+    </div>
+</nav>
+
+<button
+    type="button"
+    class="sidebar-toggle"
+    id="sidebarToggle"
+    aria-controls="ecoSidebar"
+    aria-expanded="true"
+    aria-label="Hide sidebar">
+    ◀ Hide menu
+</button>
+
+<section class="hero" id="home">
+
+    <div class="hero-content">
+        <span class="eyebrow">THE FUTURE OF SUSTAINABLE COMPUTING</span>
+
+        <h1>Smarter Computing.<br>
+            <span>Greener Future.</span>
+        </h1>
+
+        <p>
+            Reduce the environmental impact of data centres
+            through intelligent, carbon-aware workload scheduling.
+            Run the right task at the right time.
+        </p>
+
+        <a href="#dashboard" class="primary-btn">
+            Launch EcoScheduler →
+        </a>
+
+        <a href="#about" class="outline-btn">
+            Learn More
+        </a>
+
+        <div class="hero-features">
+            <span>✓ Carbon Optimization</span>
+            <span>✓ Deadline Aware</span>
+            <span>✓ Resource Efficient</span>
+        </div>
+    </div>
+
+</section>
+
+<section class="about section" id="about">
+
+    <div class="section-heading">
+        <span class="eyebrow">OUR SOLUTION</span>
+        <h2>Computing with a Conscience</h2>
+        <p>Making data centre operations more sustainable.</p>
+    </div>
+
+    <div class="feature-grid">
+
+        <div class="feature-card">
+            <img
+                src="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=800&auto=format&fit=crop"
+                alt="Data centre server infrastructure">
+
+            <div class="feature-content">
+                <h3>🖥 Smart Data Centres</h3>
+                <p>
+                    Schedule computing workloads efficiently
+                    without exceeding available resources.
+                </p>
+            </div>
+        </div>
+
+        <div class="feature-card">
+            <img
+                src="https://images.unsplash.com/photo-1466611653911-95081537e5b7?w=800&auto=format&fit=crop"
+                alt="Renewable wind energy">
+
+            <div class="feature-content">
+                <h3>⚡ Cleaner Energy</h3>
+                <p>
+                    Identify low-carbon electricity periods
+                    and shift flexible workloads accordingly.
+                </p>
+            </div>
+        </div>
+
+        <div class="feature-card">
+            <img
+                src="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=800&auto=format&fit=crop"
+                alt="Green natural landscape">
+
+            <div class="feature-content">
+                <h3>🌍 Reduced Emissions</h3>
+                <p>
+                    Calculate estimated carbon savings
+                    and compare scheduling strategies.
+                </p>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<section class="section workflow-section">
+
+    <div class="section-heading">
+        <span class="eyebrow">HOW IT WORKS</span>
+        <h2>Three Simple Steps</h2>
+    </div>
+
+    <div class="workflow">
+
+        <div class="step">
+            <span class="step-number">01</span>
+            <div class="step-icon">📋</div>
+            <h3>Enter Workloads</h3>
+            <p>Add tasks, priorities, deadlines and energy requirements.</p>
+        </div>
+
+        <div class="step">
+            <span class="step-number">02</span>
+            <div class="step-icon">⚙️</div>
+            <h3>Smart Optimization</h3>
+            <p>Find suitable execution periods with lower carbon intensity.</p>
+        </div>
+
+        <div class="step">
+            <span class="step-number">03</span>
+            <div class="step-icon">📊</div>
+            <h3>Analyze Results</h3>
+            <p>View optimized schedules and estimated emission reductions.</p>
+        </div>
+
+    </div>
+
+</section>
+
+<main class="section" id="dashboard">
+
+    <div class="section-heading">
+        <span class="eyebrow">CONTROL CENTRE</span>
+        <h2>EcoScheduler Dashboard</h2>
+        <p>Carbon-aware workload management simulation</p>
+    </div>
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <span class="stat-icon">📁</span>
+            <p>Total Workloads</p>
+            <h2 id="totalTasks">0</h2>
+            <small>Tasks in queue</small>
+        </div>
+
+        <div class="stat-card">
+            <span class="stat-icon">🌱</span>
+            <p>Carbon Saved</p>
+            <h2 id="carbonSaved">0 g</h2>
+            <small>Estimated CO₂e avoided</small>
+        </div>
+
+        <div class="stat-card">
+            <span class="stat-icon">📉</span>
+            <p>Emission Reduction</p>
+            <h2 id="reduction">0%</h2>
+            <small>Compared to traditional scheduling</small>
+        </div>
+
+        <div class="stat-card">
+            <span class="stat-icon">✅</span>
+            <p>Scheduled Tasks</p>
+            <h2 id="scheduledTasks">0</h2>
+            <small>Deadline-compliant workloads</small>
+        </div>
+
+    </div>
+
+    <div class="dashboard-grid">
+
+        <section class="panel" id="form">
+
+            <div class="panel-heading">
+                <h2>➕ Add Workload</h2>
+                <p>Configure a new computing task</p>
+            </div>
+
+            <form id="taskForm">
+
+                <label for="taskName">Workload Name</label>
+                <input
+                    type="text"
+                    id="taskName"
+                    placeholder="Example: Data Backup"
+                    maxlength="60"
+                    required>
+
+                <div class="form-grid">
+
+                    <div>
+                        <label for="priority">Priority</label>
+                        <select id="priority">
+                            <option value="Urgent">Urgent</option>
+                            <option value="Flexible" selected>
+                                Flexible
+                            </option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="deadline">Deadline</label>
+                        <select id="deadline">
+                            <option value="11">11:00 AM</option>
+                            <option value="12">12:00 PM</option>
+                            <option value="13">1:00 PM</option>
+                            <option value="14">2:00 PM</option>
+                            <option value="15" selected>3:00 PM</option>
+                            <option value="16">4:00 PM</option>
+                            <option value="17">5:00 PM</option>
+                            <option value="18">6:00 PM</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="duration">Duration (Hours)</label>
+                        <input
+                            type="number"
+                            id="duration"
+                            min="1"
+                            max="8"
+                            step="1"
+                            value="1"
+                            required>
+                    </div>
+
+                    <div>
+                        <label for="energy">Energy (kWh/Hour)</label>
+                        <input
+                            type="number"
+                            id="energy"
+                            min="0.1"
+                            max="1000"
+                            step="0.1"
+                            value="1"
+                            required>
+                    </div>
+
+                </div>
+
+                <button type="submit" class="primary-btn full-width">
+                    + Add Workload
+                </button>
+
+                <button
+                    type="button"
+                    id="demoButton"
+                    class="outline-btn full-width">
+                    Load Demo Workloads
+                </button>
+
+            </form>
+
+            <p id="message" role="status"></p>
+
+        </section>
+
+        <section class="panel" id="chart">
+
+            <div class="panel-heading">
+                <h2>⚡ Carbon Intensity Forecast</h2>
+                <p>Simulated hourly data — gCO₂e/kWh</p>
+            </div>
+
+            <div class="carbon-current" aria-live="polite">
+                <span id="carbonPeriod">Forecast period</span>
+                <strong id="carbonStatus">Loading intensity…</strong>
+                <button type="button" class="forecast-control" id="forecastPauseButton">
+                    Pause forecast
+                </button>
+            </div>
+
+            <div class="legend">
+                <span><i class="dot very-low"></i> Very low · 0–50</span>
+                <span><i class="dot low"></i> Low · 51–250</span>
+                <span><i class="dot moderate"></i> Moderate · 251–400</span>
+                <span><i class="dot high"></i> High · 401–500</span>
+                <span><i class="dot very-high"></i> Very high · &gt;500</span>
+            </div>
+
+            <div id="carbonChart" class="carbon-chart"></div>
+
+            <div class="insight">
+                🌿 Greenest simulated period:
+                <strong id="greenestTime">2:00 PM</strong>
+            </div>
+            <p class="carbon-recommendation" id="carbonRecommendation">
+                Carbon-aware workload guidance will appear when the forecast loads.
+            </p>
+            <p class="carbon-threshold-note">
+                Thresholds are proposed for this simulation, not official safety standards.
+            </p>
+
+        </section>
+
+    </div>
+
+    <section class="panel" id="queue">
+
+        <div class="panel-heading">
+            <h2>📋 Workload Queue</h2>
+            <p>Manage workloads awaiting execution</p>
+        </div>
+
+        <div class="table-wrapper">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Workload</th>
+                        <th>Priority</th>
+                        <th>Deadline</th>
+                        <th>Duration</th>
+                        <th>Energy/Hour</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="taskTable"></tbody>
+            </table>
+
+        </div>
+
+        <div class="action-buttons">
+            <button id="optimizeButton" class="primary-btn">
+                ⚡ Optimize Schedule
+            </button>
+
+            <button id="clearButton" class="danger-btn">
+                Clear All
+            </button>
+        </div>
+
+    </section>
+
+    <section class="panel" id="schedule">
+
+        <div class="panel-heading">
+            <h2>🕒 Optimized Execution Schedule</h2>
+            <p>Recommended execution periods for each workload</p>
+        </div>
+
+        <div class="table-wrapper">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Workload</th>
+                        <th>Priority</th>
+                        <th>Start Time</th>
+                        <th>End Time</th>
+                        <th>Emissions</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody id="scheduleTable"></tbody>
+            </table>
+
+        </div>
+
+        <h3 class="timeline-heading">Execution Timeline</h3>
+
+        <div class="timeline-wrapper">
+            <div id="timeline" class="timeline" aria-label="Scheduled workload timeline"></div>
+        </div>
+
+    </section>
+
+    <div class="dashboard-grid" id="results">
+
+        <section class="panel">
+
+            <div class="panel-heading">
+                <h2>📊 Carbon Emission Comparison</h2>
+                <p>Traditional vs carbon-aware scheduling</p>
+            </div>
+
+            <div class="comparison">
+
+                <div class="comparison-label">
+                    <span>Traditional Scheduling</span>
+                    <strong id="traditionalValue">0 g</strong>
+                </div>
+
+                <div class="bar-track">
+                    <div id="traditionalBar" class="bar traditional"></div>
+                </div>
+
+                <div class="comparison-label">
+                    <span>EcoScheduler</span>
+                    <strong id="smartValue">0 g</strong>
+                </div>
+
+                <div class="bar-track">
+                    <div id="smartBar" class="bar smart"></div>
+                </div>
+
+            </div>
+
+            <div class="saving-circle">
+                <h2 id="savingPercent">0%</h2>
+                <p>Carbon Reduction</p>
+            </div>
+
+        </section>
+
+        <section class="panel impact-panel">
+
+            <div class="panel-heading">
+                <h2>🌍 Environmental Impact</h2>
+                <p>Estimated sustainability benefits</p>
+            </div>
+
+            <div class="impact-item">
+                <span>🌿</span>
+                <div>
+                    <h3 id="kgSaved">0.000 kg</h3>
+                    <p>CO₂e avoided</p>
+                </div>
+            </div>
+
+            <div class="impact-item">
+                <span>⚡</span>
+                <div>
+                    <h3 id="energyUsed">0 kWh</h3>
+                    <p>Scheduled energy consumption</p>
+                </div>
+            </div>
+
+            <div class="impact-item">
+                <span>🎯</span>
+                <div>
+                    <h3 id="deadlineRate">0%</h3>
+                    <p>Workloads meeting deadlines</p>
+                </div>
+            </div>
+
+            <div class="insight" id="recommendation">
+                Add workloads and optimize the schedule
+                to view sustainability insights.
+            </div>
+
+        </section>
+
+    </div>
+
+    <section class="panel methodology" id="methodology">
+
+        <h2>🔬 Calculation Methodology</h2>
+
+        <div class="formula">
+            Carbon Emissions = Energy × Carbon Intensity
+        </div>
+
+        <div class="formula">
+            Carbon Saved = Traditional Emissions − Optimized Emissions
+        </div>
+
+        <div class="formula">
+            Reduction (%) = Carbon Saved ÷ Traditional Emissions × 100
+        </div>
+
+        <p>
+            This prototype simulates a single computing resource
+            operating between 10 AM and 6 PM. Workloads execute
+            continuously in hourly slots. Carbon intensity values
+            are sample data, not live electricity grid measurements.
+            Traditional and optimized schedules execute the same
+            accepted workload set. The scheduler optimizes flexible
+            workloads while preserving urgent execution times.
+        </p>
+
+    </section>
+
+</main>
+
+<section class="banner">
+
+    <h2>Small Scheduling Decisions.<br>Meaningful Environmental Impact.</h2>
+
+    <p>
+        Building a smarter and more sustainable digital future.
+    </p>
+
+    <a href="#dashboard" class="primary-btn">
+        Start Optimizing →
+    </a>
+
+</section>
+
+<footer>
+
+    <h2>🌿 EcoScheduler</h2>
+
+    <p>Carbon-Aware Data Centre Workload Scheduling</p>
+
+    <p>Developed for Innovation & Sustainability</p>
+
+    <hr>
+
+    <small>
+        © 2026 EcoScheduler | Hackathon Simulation Prototype
+    </small>
+
+</footer>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+</html>

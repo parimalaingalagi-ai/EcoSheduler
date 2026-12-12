@@ -231,6 +231,14 @@
 
             <form id="taskForm">
 
+                <label for="company">Company</label>
+                <input
+                    type="text"
+                    id="company"
+                    value="Company A"
+                    maxlength="60"
+                    required>
+
                 <label for="taskName">Workload Name</label>
                 <input
                     type="text"
@@ -240,6 +248,20 @@
                     required>
 
                 <div class="form-grid">
+
+                    <div>
+                        <label for="arrival">Arrival</label>
+                        <select id="arrival">
+                            <option value="10" selected>10:00 AM</option>
+                            <option value="11">11:00 AM</option>
+                            <option value="12">12:00 PM</option>
+                            <option value="13">1:00 PM</option>
+                            <option value="14">2:00 PM</option>
+                            <option value="15">3:00 PM</option>
+                            <option value="16">4:00 PM</option>
+                            <option value="17">5:00 PM</option>
+                        </select>
+                    </div>
 
                     <div>
                         <label for="priority">Priority</label>
@@ -360,8 +382,10 @@
             <table>
                 <thead>
                     <tr>
+                        <th>Company</th>
                         <th>Workload</th>
                         <th>Priority</th>
+                        <th>Arrival</th>
                         <th>Deadline</th>
                         <th>Duration</th>
                         <th>Energy/Hour</th>
@@ -398,7 +422,9 @@
             <table>
                 <thead>
                     <tr>
+                        <th>Company</th>
                         <th>Workload</th>
+                        <th>Server</th>
                         <th>Priority</th>
                         <th>Start Time</th>
                         <th>End Time</th>
@@ -426,13 +452,13 @@
 
             <div class="panel-heading">
                 <h2>📊 Carbon Emission Comparison</h2>
-                <p>Traditional vs carbon-aware scheduling</p>
+                <p>Earliest feasible baseline vs carbon-aware scheduling</p>
             </div>
 
             <div class="comparison">
 
                 <div class="comparison-label">
-                    <span>Traditional Scheduling</span>
+                    <span>Earliest Feasible Baseline</span>
                     <strong id="traditionalValue">0 g</strong>
                 </div>
 
@@ -507,21 +533,23 @@
         </div>
 
         <div class="formula">
-            Carbon Saved = Traditional Emissions − Optimized Emissions
+            Carbon Saved = Baseline Emissions − Optimized Emissions
         </div>
 
         <div class="formula">
-            Reduction (%) = Carbon Saved ÷ Traditional Emissions × 100
+            Reduction (%) = Carbon Saved ÷ Baseline Emissions × 100
         </div>
 
         <p>
-            This prototype simulates a single computing resource
-            operating between 10 AM and 6 PM. Workloads execute
-            continuously in hourly slots. Carbon intensity values
-            are sample data, not live electricity grid measurements.
-            Traditional and optimized schedules execute the same
-            accepted workload set. The scheduler optimizes flexible
-            workloads while preserving urgent execution times.
+            This prototype simulates three servers operating between
+            10 AM and 6 PM. Workloads execute continuously in hourly
+            slots. Carbon intensity values are sample data, not live
+            electricity grid measurements. The baseline and optimized
+            schedules use the same accepted workloads and server
+            assignments; the baseline starts each workload as early as
+            possible, while the carbon-aware scheduler prioritizes low-
+            carbon hours for flexible work and earlier execution for
+            urgent work.
         </p>
 
     </section>

@@ -100,9 +100,30 @@ def init_db():
             priority TEXT NOT NULL,
             deadline INTEGER NOT NULL,
             duration INTEGER NOT NULL,
-            energy REAL NOT NULL
+            energy REAL NOT NULL,
+            company TEXT NOT NULL DEFAULT 'Company A',
+            arrival INTEGER NOT NULL DEFAULT 10
         )
     """)
+
+    columns = {
+        row["name"]
+        for row in connection.execute(
+            "PRAGMA table_info(workloads)"
+        ).fetchall()
+    }
+
+    if "company" not in columns:
+        connection.execute(
+            "ALTER TABLE workloads "
+            "ADD COLUMN company TEXT NOT NULL DEFAULT 'Company A'"
+        )
+
+    if "arrival" not in columns:
+        connection.execute(
+            "ALTER TABLE workloads "
+            "ADD COLUMN arrival INTEGER NOT NULL DEFAULT 10"
+        )
 
     connection.commit()
     connection.close()
@@ -169,11 +190,13 @@ def add_task():
     try:
 
         name = str(data.get("name", "")).strip()
+        company = str(data.get("company", "Company A")).strip()
         priority = data["priority"]
 
         deadline = float(data["deadline"])
         duration = float(data["duration"])
         energy = float(data["energy"])
+        arrival = float(data.get("arrival", START_HOUR))
 
         if not deadline.is_integer():
             raise ValueError()
@@ -181,8 +204,12 @@ def add_task():
         if not duration.is_integer():
             raise ValueError()
 
+        if not arrival.is_integer():
+            raise ValueError()
+
         deadline = int(deadline)
         duration = int(duration)
+        arrival = int(arrival)
 
     except (KeyError, ValueError, TypeError, OverflowError):
 
@@ -194,6 +221,12 @@ def add_task():
 
         return jsonify({
             "error": "Enter a valid workload name."
+        }), 400
+
+    if not company or len(company) > 60:
+
+        return jsonify({
+            "error": "Enter a valid company name."
         }), 400
 
     if priority not in ["Urgent", "Flexible"]:
@@ -214,13 +247,19 @@ def add_task():
             "error": "Duration must be between 1 and 8 hours."
         }), 400
 
+    if arrival < START_HOUR or arrival >= max(CARBON_LOOKUP) + 1:
+
+        return jsonify({
+            "error": "Arrival must be between 10 AM and 5 PM."
+        }), 400
+
     if not math.isfinite(energy) or not 0.1 <= energy <= 1000:
 
         return jsonify({
             "error": "Energy must be between 0.1 and 1000 kWh/hour."
         }), 400
 
-    if START_HOUR + duration > deadline:
+    if max(START_HOUR, arrival) + duration > deadline:
 
         return jsonify({
             "error": "Workload cannot finish before its deadline."
@@ -244,14 +283,16 @@ def add_task():
 
     cursor = connection.execute("""
         INSERT INTO workloads
-        (name, priority, deadline, duration, energy)
-        VALUES (?, ?, ?, ?, ?)
+        (name, priority, deadline, duration, energy, company, arrival)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
     """, (
         name,
         priority,
         deadline,
         duration,
-        energy
+        energy,
+        company,
+        arrival
     ))
 
     task_id = cursor.lastrowid
@@ -322,9 +363,10 @@ def clear_tasks():
 def load_demo():
 
     demo_tasks = [
-        ("AI Processing", "Urgent", 11, 1, 1),
-        ("Data Backup", "Flexible", 15, 1, 1),
-        ("Video Processing", "Flexible", 17, 1, 1)
+        ("Company A", "AI Training", "Flexible", 17, 2, 5, 10),
+        ("Company A", "Video Processing", "Flexible", 17, 2, 3, 10),
+        ("Company B", "Data Backup", "Flexible", 17, 2, 2, 10),
+        ("Company C", "Data Analysis", "Flexible", 17, 2, 4, 10)
     ]
 
     connection = get_db()
@@ -333,8 +375,8 @@ def load_demo():
 
     connection.executemany("""
         INSERT INTO workloads
-        (name, priority, deadline, duration, energy)
-        VALUES (?, ?, ?, ?, ?)
+        (company, name, priority, deadline, duration, energy, arrival)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
     """, demo_tasks)
 
     connection.commit()
@@ -346,255 +388,136 @@ def load_demo():
 
 
 # ============================================
-# CARBON EMISSION CALCULATION
+# CARBON-AWARE MULTI-SERVER SCHEDULING
 # ============================================
+
+SERVERS = ["Server-1", "Server-2", "Server-3"]
+
 
 def calculate_emissions(task, start):
 
-    emissions = 0
-
-    for slot in range(start, start + task["duration"]):
-
-        emissions += (
-            task["energy"] *
-            CARBON_DATA[slot]["intensity"]
-        )
-
-    return emissions
-
-
-# ============================================
-# RESOURCE AVAILABILITY
-# ============================================
-
-def is_available(occupied, start, duration):
-
-    if start + duration > len(CARBON_DATA):
-
-        return False
-
-    return not any(
-        occupied[start:start + duration]
+    return sum(
+        task["energy"] * CARBON_LOOKUP[hour]
+        for hour in range(start, start + task["duration"])
     )
 
 
-def mark_slots(occupied, start, duration, value):
+def smart_scheduling(tasks, current_time=START_HOUR):
 
-    for slot in range(start, start + duration):
-
-        occupied[slot] = value
-
-
-def create_result(task, start):
-
-    return {
-        **task,
-        "slot": start,
-        "start": START_HOUR + start,
-        "end": START_HOUR + start + task["duration"],
-        "emissions": calculate_emissions(task, start),
-        "status": "Scheduled"
+    occupied = {
+        server: set()
+        for server in SERVERS
     }
+    company_usage = {}
+    pending = [dict(task) for task in tasks]
+    results = []
 
+    def priority_key(task):
 
-# ============================================
-# TRADITIONAL SCHEDULING
-# ============================================
+        earliest_start = max(current_time, task["arrival"])
+        slack = task["deadline"] - earliest_start - task["duration"]
+        waiting = max(0, current_time - task["arrival"])
+        urgent = 0 if task["priority"].lower() == "urgent" else 1
 
-def traditional_scheduling(tasks):
-
-    occupied = [False] * len(CARBON_DATA)
-
-    ordered_tasks = sorted(
-        tasks,
-        key=lambda task: (
-            task["priority"] != "Urgent",
-            task["deadline"],
-            task["id"]
+        return (
+            urgent,
+            slack,
+            company_usage.get(task["company"], 0),
+            -waiting,
+            -task["energy"],
+            task["arrival"]
         )
-    )
 
-    scheduled = []
-    rejected = []
+    while pending:
 
-    for task in ordered_tasks:
+        pending.sort(key=priority_key)
+        task = pending.pop(0)
+        duration = task["duration"]
+        earliest_start = max(current_time, task["arrival"])
+        best = None
+        best_key = None
 
-        assigned = False
+        for server in SERVERS:
 
-        for start in range(
-            len(CARBON_DATA) - task["duration"] + 1
-        ):
+            for start in sorted(CARBON_LOOKUP):
 
-            end = START_HOUR + start + task["duration"]
+                end = start + duration
+                hours = range(start, end)
 
-            if end > task["deadline"]:
+                if start < earliest_start or end > task["deadline"]:
+                    continue
 
-                continue
+                if any(hour not in CARBON_LOOKUP for hour in hours):
+                    continue
 
-            if not is_available(
-                occupied,
-                start,
-                task["duration"]
-            ):
+                if any(hour in occupied[server] for hour in hours):
+                    continue
 
-                continue
+                emissions = calculate_emissions(task, start)
 
-            mark_slots(
-                occupied,
-                start,
-                task["duration"],
-                True
-            )
+                if task["priority"].lower() == "urgent":
+                    candidate_key = (start, emissions)
+                else:
+                    candidate_key = (emissions, start)
 
-            scheduled.append(
-                create_result(task, start)
-            )
+                if best_key is None or candidate_key < best_key:
+                    best_key = candidate_key
+                    best = {
+                        **task,
+                        "server": server,
+                        "slot": start - START_HOUR,
+                        "start": start,
+                        "end": end,
+                        "emissions": emissions,
+                        "status": "Scheduled"
+                    }
 
-            assigned = True
-
-            break
-
-        if not assigned:
-
-            rejected.append({
+        if best is None:
+            results.append({
                 **task,
+                "server": None,
                 "start": None,
                 "end": None,
                 "emissions": None,
-                "status": "Not Scheduled"
+                "status": "Not Scheduled",
+                "reason": "Insufficient feasible capacity"
             })
+            continue
 
-    return scheduled, rejected
-
-
-# ============================================
-# SMART CARBON-AWARE SCHEDULING
-# ============================================
-
-def smart_scheduling(baseline):
-
-    occupied = [False] * len(CARBON_DATA)
-
-    urgent_tasks = [
-        task for task in baseline
-        if task["priority"] == "Urgent"
-    ]
-
-    flexible_tasks = sorted(
-        [
-            task for task in baseline
-            if task["priority"] == "Flexible"
-        ],
-        key=lambda task: (
-            task["deadline"],
-            -task["duration"]
+        occupied[best["server"]].update(
+            range(best["start"], best["end"])
         )
-    )
-
-    best_schedule = [
-        dict(task) for task in baseline
-    ]
-
-    best_emission = sum(
-        task["emissions"] for task in baseline
-    )
-
-    urgent_emission = 0
-
-    for task in urgent_tasks:
-
-        mark_slots(
-            occupied,
-            task["slot"],
-            task["duration"],
-            True
+        company_usage[task["company"]] = (
+            company_usage.get(task["company"], 0) + duration
         )
+        results.append(best)
 
-        urgent_emission += task["emissions"]
+    return results
 
-    # Backtracking optimization
 
-    def search(index, current_schedule, current_emission):
+def create_baseline_schedule(schedule):
 
-        nonlocal best_schedule, best_emission
+    server_end = {server: START_HOUR for server in SERVERS}
+    baseline = []
 
-        if current_emission >= best_emission:
+    for task in sorted(
+        (item for item in schedule if item["status"] == "Scheduled"),
+        key=lambda item: (item["server"], item["start"])
+    ):
+        start = max(
+            START_HOUR,
+            task["arrival"],
+            server_end[task["server"]]
+        )
+        baseline.append({
+            **task,
+            "start": start,
+            "end": start + task["duration"],
+            "emissions": calculate_emissions(task, start)
+        })
+        server_end[task["server"]] = start + task["duration"]
 
-            return
-
-        if index == len(flexible_tasks):
-
-            best_emission = current_emission
-
-            best_schedule = [
-                dict(task)
-                for task in urgent_tasks + current_schedule
-            ]
-
-            return
-
-        task = flexible_tasks[index]
-
-        candidates = []
-
-        for start in range(
-            len(CARBON_DATA) - task["duration"] + 1
-        ):
-
-            end = START_HOUR + start + task["duration"]
-
-            if end > task["deadline"]:
-
-                continue
-
-            if not is_available(
-                occupied,
-                start,
-                task["duration"]
-            ):
-
-                continue
-
-            emission = calculate_emissions(
-                task,
-                start
-            )
-
-            candidates.append((emission, start))
-
-        candidates.sort()
-
-        for emission, start in candidates:
-
-            mark_slots(
-                occupied,
-                start,
-                task["duration"],
-                True
-            )
-
-            current_schedule.append(
-                create_result(task, start)
-            )
-
-            search(
-                index + 1,
-                current_schedule,
-                current_emission + emission
-            )
-
-            current_schedule.pop()
-
-            mark_slots(
-                occupied,
-                start,
-                task["duration"],
-                False
-            )
-
-    search(0, [], urgent_emission)
-
-    return best_schedule
+    return baseline
 
 
 # ============================================
@@ -612,16 +535,24 @@ def optimize():
             "error": "Please add at least one workload."
         }), 400
 
-    traditional, rejected = traditional_scheduling(tasks)
+    optimized = smart_scheduling(tasks)
+    scheduled = [
+        task for task in optimized
+        if task["status"] == "Scheduled"
+    ]
+    rejected = [
+        task for task in optimized
+        if task["status"] != "Scheduled"
+    ]
 
-    optimized = smart_scheduling(traditional)
+    traditional = create_baseline_schedule(optimized)
 
     traditional_emission = sum(
         task["emissions"] for task in traditional
     )
 
     smart_emission = sum(
-        task["emissions"] for task in optimized
+        task["emissions"] for task in scheduled
     )
 
     carbon_saved = max(
@@ -637,13 +568,13 @@ def optimize():
 
     energy_used = sum(
         task["energy"] * task["duration"]
-        for task in optimized
+        for task in scheduled
     )
 
-    deadline_rate = len(optimized) / len(tasks) * 100
+    deadline_rate = len(scheduled) / len(tasks) * 100
 
     results = sorted(
-        optimized + rejected,
+        optimized,
         key=lambda task: (
             task["start"] is None,
             task["start"] or 0
@@ -656,7 +587,7 @@ def optimize():
 
         "total_tasks": len(tasks),
 
-        "scheduled_tasks": len(optimized),
+        "scheduled_tasks": len(scheduled),
 
         "rejected_tasks": len(rejected),
 

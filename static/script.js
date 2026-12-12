@@ -115,9 +115,13 @@ $("taskForm").addEventListener("submit", async event => {
 
     const task = {
 
+        company: $("company").value.trim(),
+
         name: $("taskName").value.trim(),
 
         priority: $("priority").value,
+
+        arrival: Number($("arrival").value),
 
         deadline: Number($("deadline").value),
 
@@ -257,13 +261,15 @@ function displayTasks() {
         emptyTable(
             table,
             "No workloads added yet.",
-            6
+            8
         );
     }
 
     tasks.forEach(task => {
 
         const row = table.insertRow();
+
+        addCell(row, task.company);
 
         addCell(row, task.name);
 
@@ -272,6 +278,8 @@ function displayTasks() {
             task.priority,
             task.priority.toLowerCase()
         );
+
+        addCell(row, formatTime(task.arrival));
 
         addCell(row, formatTime(task.deadline));
 
@@ -570,7 +578,11 @@ function displaySchedule(results) {
 
         const row = table.insertRow();
 
+        addCell(row, task.company);
+
         addCell(row, task.name);
+
+        addCell(row, task.server || "—");
 
         addCell(
             row,
@@ -633,19 +645,20 @@ function drawTimeline(results) {
 
         content.className = "slot-content";
 
-        const task = results.find(task =>
-
+        const tasksInSlot = results.filter(task =>
             item.hour >= task.start &&
             item.hour < task.end
         );
 
-        if (task) {
+        if (tasksInSlot.length > 0) {
 
-            content.textContent = task.name;
+            content.textContent = tasksInSlot
+                .map(task => `${task.name} (${task.server})`)
+                .join(" · ");
 
             content.classList.add("occupied");
 
-            if (task.priority === "Urgent") {
+            if (tasksInSlot.some(task => task.priority === "Urgent")) {
 
                 content.classList.add("urgent-slot");
             }
@@ -756,7 +769,7 @@ function resetResults() {
     emptyTable(
         $("scheduleTable"),
         "Click Optimize Schedule to generate results.",
-        6
+        8
     );
 
     updateDashboard({
